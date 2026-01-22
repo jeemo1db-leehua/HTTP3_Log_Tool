@@ -1,0 +1,32 @@
+name: Build Mac App
+
+on: [push] # 当你提交代码到 GitHub 时触发
+
+jobs:
+  build:
+    runs-on: macos-latest # 使用 GitHub 提供的 Mac 环境
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: |
+        pip install pyinstaller
+
+    - name: Build with PyInstaller
+      run: |
+        # 确保 mac 文件夹下的 adb 有执行权限
+        chmod +x mac/adb 
+        pyinstaller --onefile --name "HTTP3日志工具_Mac" --add-data "mac/adb:." logs6.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: HTTP3-Tool-Mac
+        path: dist/HTTP3日志工具_Mac
